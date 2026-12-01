@@ -65,8 +65,15 @@ public class ThreadAxenia extends Thread {
     }
 
     private void asteaptaFirAnterior() throws InterruptedException {
-        while (firDeAsteptat != null && firDeAsteptat.isAlive()) {
-            Thread.sleep(50);
+        if (firDeAsteptat != null) {
+            if (!deLaInceput) {
+                firDeAsteptat.join();
+
+            } else {
+                while (firDeAsteptat.isAlive()) {
+                    Thread.sleep(50);
+                }
+            }
         }
     }
 }
