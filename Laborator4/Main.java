@@ -32,20 +32,16 @@ public class Main {
         zonaTextComuna.append("START EXECUTIE PRODUCATORI\n\n");
 
         Depozit depozit = new Depozit(D, zonaTextComuna);
-        int obiecteNecesarConsumatorilor = Y * Z;
 
         zonaTextComuna.append("Configuratie: X=" + X + ", Y=" + Y + ", Z=" + Z
                 + ", D=" + D + ", F=" + F + "\n");
-        zonaTextComuna.append("Obiecte necesare consumatorilor: "
-                + obiecteNecesarConsumatorilor + "\n\n");
+        zonaTextComuna.append("Fiecare producator adauga cate " + F
+                + " obiecte pare la fiecare operatie.\n\n");
 
         Thread[] producatori = new Thread[X];
         for (int i = 0; i < X; i++) {
-            int obiecteFiecare = obiecteNecesarConsumatorilor / X
-                    + ((i < obiecteNecesarConsumatorilor % X) ? 1 : 0);
-
             producatori[i] = new Producator("Producator-" + (i + 1),
-                    depozit, zonaTextComuna, obiecteFiecare, F);
+                    depozit, zonaTextComuna);
             producatori[i].start();
         }
         Thread[] consumatori = new Thread[Y];
@@ -54,5 +50,43 @@ public class Main {
             consumatori[j].start();
         }
 
+        boolean mainIntreruptat = false;
+        try {
+            for (Thread consumator : consumatori) {
+                consumator.join();
+            }
+            SwingUtilities.invokeLater(() ->
+                    zonaTextComuna.append("Toti consumatorii au primit cate "
+                            + Z + " obiecte. Oprire producatori.\n"));
+        } catch (InterruptedException e) {
+            mainIntreruptat = true;
+            for (Thread consumator : consumatori) {
+                consumator.interrupt();
+            }
+            SwingUtilities.invokeLater(() ->
+                    zonaTextComuna.append("Main a fost intrerupt; consumatorii au fost opriti.\n"));
+        } finally {
+            for (Thread producator : producatori) {
+                producator.interrupt();
+            }
+        }
+
+        for (Thread producator : producatori) {
+            try {
+                producator.join();
+            } catch (InterruptedException e) {
+                mainIntreruptat = true;
+                for (Thread firProducator : producatori) {
+                    firProducator.interrupt();
+                }
+            }
+        }
+
+        if (mainIntreruptat) {
+            Thread.currentThread().interrupt();
+        } else {
+            SwingUtilities.invokeLater(() ->
+                    zonaTextComuna.append("Toti producatorii s-au oprit.\n"));
+        }
     }
 }
