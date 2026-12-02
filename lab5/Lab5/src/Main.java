@@ -3,12 +3,12 @@ import java.util.concurrent.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 class ProducerConsumerExecutorFixed {
-    private static final int BUFFER_CAPACITY = 9;
+    private static final int BUFFER_CAPACITY = 11;
     private static final BlockingQueue<Character> buffer = new
             ArrayBlockingQueue<>(BUFFER_CAPACITY);
-    private static final int CONSUMER_GOAL = 13;
+    private static final int CONSUMER_GOAL = 12;
     private static final int PRODUCER_COUNT = 3;
-    private static final int CONSUMER_COUNT = 4;
+    private static final int CONSUMER_COUNT = 2;
     private static final int TOTAL_OBJECTS = CONSUMER_GOAL * CONSUMER_COUNT; // 52
     // Contoare atomice
     private static final AtomicInteger totalProduced = new AtomicInteger(0);
