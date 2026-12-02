@@ -28,7 +28,7 @@ public class Producator extends Thread {
                 int obiect1 = random.nextInt(100) + 1;
                 int obiect2 = random.nextInt(100) + 1;
 
-                depozit.puneDoua(obiect1, obiect2);
+                depozit.put(obiect1, obiect2);
                 obiecteProduse += marimeLot;
 
                 Thread.sleep(timpAsteptareMs);
