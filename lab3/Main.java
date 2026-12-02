@@ -13,26 +13,16 @@ public class Main {
 
         rihter.Th3 th3 = new rihter.Th3();
         rihter.Th4 th4 = new rihter.Th4();
-        Taran.Th1 th1 = new Taran.Th1(th4); 
         Taran.Th2 th2 = new Taran.Th2();
+        Taran.Th1 th1 = new Taran.Th1(th2, th4);
 
-        th3.start();
-        th4.start(); 
         th1.start();
         th2.start();
+        th3.start();
+        th4.start();
 
-  
-        Thread[] fire = {th1, th2, th3, th4};
-        for (Thread fir : fire) {
-            while (fir.getState() != Thread.State.TIMED_WAITING) {
-                Thread.sleep(10);
-            }
-        }
-
-
-        th2.setPriority(Thread.MAX_PRIORITY);
+        
         th2.join();
-
 
         th4.interrupt();
         th4.join();
