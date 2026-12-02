@@ -37,6 +37,28 @@ public class Depozit {
         notifyAll();
     }
 
+    public synchronized int get() throws InterruptedException {
+        while (dimensiune == 0) {
+            afiseaza("Depozitul este gol (0/" + capacitate + "). "
+                    + Thread.currentThread().getName() + " asteapta.");
+            wait();
+        }
+
+        dimensiune--;
+        int valoareExtrasa = obiecte[dimensiune];
+
+        if (dimensiune == 0) {
+            afiseaza(Thread.currentThread().getName() + " a consumat: " + valoareExtrasa
+                    + ". Depozitul este gol (0/" + capacitate + ").");
+        } else {
+            afiseaza(Thread.currentThread().getName() + " a consumat: " + valoareExtrasa
+                    + ". Depozit: " + dimensiune + "/" + capacitate);
+        }
+
+        notifyAll();
+        return valoareExtrasa;
+    }
+
     private void afiseaza(String mesaj) {
         javax.swing.SwingUtilities.invokeLater(() -> afisaj.append(mesaj + "\n"));
     }

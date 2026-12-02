@@ -1,6 +1,7 @@
 import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
@@ -31,17 +32,27 @@ public class Main {
         zonaTextComuna.append("START EXECUTIE PRODUCATORI\n\n");
 
         Depozit depozit = new Depozit(D, zonaTextComuna);
+        int obiecteNecesarConsumatorilor = Y * Z;
 
         zonaTextComuna.append("Configuratie: X=" + X + ", Y=" + Y + ", Z=" + Z
                 + ", D=" + D + ", F=" + F + "\n");
-        zonaTextComuna.append("Fiecare producator adauga cate " + F
-                + " obiecte la fiecare operatie.\n\n");
+        zonaTextComuna.append("Obiecte necesare consumatorilor: "
+                + obiecteNecesarConsumatorilor + "\n\n");
 
         Thread[] producatori = new Thread[X];
         for (int i = 0; i < X; i++) {
+            int obiecteFiecare = obiecteNecesarConsumatorilor / X
+                    + ((i < obiecteNecesarConsumatorilor % X) ? 1 : 0);
+
             producatori[i] = new Producator("Producator-" + (i + 1),
-                    depozit, zonaTextComuna);
+                    depozit, zonaTextComuna, obiecteFiecare, F);
             producatori[i].start();
         }
+        Thread[] consumatori = new Thread[Y];
+        for (int j = 0; j < Y; j++) {
+            consumatori[j] = new Consumator(j + 1, depozit, Z, zonaTextComuna);
+            consumatori[j].start();
+        }
+
     }
 }
