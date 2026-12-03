@@ -50,14 +50,15 @@ public class rihter {
 
             System.out.println(rezultat);
 
+            
+            while (!Thread.interrupted()) {
+                Thread.yield();
+            }
+
             try {
-                Thread.sleep(Long.MAX_VALUE);
+                afiseaza("Th4: CR-241");
             } catch (InterruptedException e) {
-                try {
-                    afiseaza("Th4: CR-241");
-                } catch (InterruptedException ex) {
-                    interrupt();
-                }
+                e.printStackTrace();
             }
         }
     }

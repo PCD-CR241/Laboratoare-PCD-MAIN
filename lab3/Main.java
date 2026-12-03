@@ -21,7 +21,6 @@ public class Main {
         th3.start();
         th4.start();
 
-        
         th2.join();
 
         th4.interrupt();

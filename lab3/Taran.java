@@ -37,9 +37,7 @@ public class Taran {
                 
                 th2.setPriority(Thread.MAX_PRIORITY);
 
-                while (th4.isAlive()) {
-                    Thread.sleep(10);
-                }
+                th4.join();
 
                 System.out.print(getName() + ": ");
                 afiseaza("Daniel si Damian");
