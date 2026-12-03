@@ -1,5 +1,6 @@
 import java.util.*;
 
+//4 producatori
 public class ProducatorConsumator {
     public static void main(String[] args){
         Depozit depozit = new Depozit();
@@ -28,10 +29,10 @@ class Depozit{
     }
 
     public boolean isFull(){
-        return data.size()==SIZE;
+        return data.size()==SIZE-1;
     }
     public boolean isEmpty(){ return data.size()==0;}
-    public synchronized Character get(){
+    public synchronized Character get(String name){
         while(isEmpty()){
             System.out.println("Depozitul e gol!");
             try{
@@ -42,10 +43,11 @@ class Depozit{
         }
 
         Character c = data.poll();
+        System.out.println(name + " a consumat caracterul " + c);
         notifyAll();
         return c;
     }
-    public synchronized void store(char caracter){
+    public synchronized void store(String name, char caracter1, char caracter2){
         while(isFull()){
             System.out.println("Depozitul e full!");
             try{
@@ -55,7 +57,10 @@ class Depozit{
                 e.printStackTrace();
             }
         }
-        data.offer(caracter);
+        data.offer(caracter1);
+        data.offer(caracter2);
+        System.out.println(name + " a produs caracterele "+ caracter1 + " " + caracter2);
+
         notifyAll();
     }
 }
@@ -69,10 +74,10 @@ class Consumator extends Thread{
         depozit = d;
     }
     public void run(){
-        while(counter < 10){
-            Character c = depozit.get();
+        while(counter < 4){
+            Character c = depozit.get(this.getName());
             counter++;
-            System.out.println(this.getName() + " a consumat " + c);
+//            System.out.println(this.getName() + " a consumat " + c);
         }
         System.out.println(this.getName() + " a consumat " + counter + " consoane");
     }
@@ -89,9 +94,10 @@ class Producator extends Thread{
     public void run(){
         while(true){
             for(int i =0;i<2;i++){
-                Character c = consoane.charAt((int)(Math.random() * consoane.length()));
-                depozit.store(c);
-                System.out.println(this.getName()+ " a produs caracterul " + c);
+                char c1 = consoane.charAt((int)(Math.random() * consoane.length()));
+                char c2 = consoane.charAt((int)(Math.random() * consoane.length()));
+                depozit.store(this.getName(), c1,c2);
+//                System.out.println(this.getName()+ " a produs caracterul " + c);
             }
         }
     }
