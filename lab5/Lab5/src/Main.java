@@ -10,7 +10,7 @@ class ProducerConsumerExecutorFixed {
     private static final int CONSUMER_GOAL = 12;
     private static final int PRODUCER_COUNT = 3;
     private static final int CONSUMER_COUNT = 2;
-    private static final int TOTAL_OBJECTS = CONSUMER_GOAL * CONSUMER_COUNT; // 52
+    private static final int TOTAL_OBJECTS = CONSUMER_GOAL * CONSUMER_COUNT; // 24
 
     private static final AtomicInteger totalProduced = new AtomicInteger(0);
     private static final AtomicInteger totalConsumed = new AtomicInteger(0);
