@@ -11,7 +11,7 @@ class ProducerConsumerExecutorFixed {
     private static final int PRODUCER_COUNT = 3;
     private static final int CONSUMER_COUNT = 2;
     private static final int TOTAL_OBJECTS = CONSUMER_GOAL * CONSUMER_COUNT; // 52
-    // Contoare atomice
+
     private static final AtomicInteger totalProduced = new AtomicInteger(0);
     private static final AtomicInteger totalConsumed = new AtomicInteger(0);
     private static final Map<Integer, AtomicInteger> consumerCounters = new ConcurrentHashMap<>();
@@ -22,19 +22,19 @@ class ProducerConsumerExecutorFixed {
         for (int i = 1; i <= CONSUMER_COUNT; i++) {
             consumerCounters.put(i, new AtomicInteger(0));
         }
-// Pornim producătorii
+//pornim prod
         String masca_prod[]={" ","#FF3a56","#F14060","#DA2067"};
         for (int i = 1; i <= PRODUCER_COUNT; i++) {
             executor.execute(new Producer(i,eye,masca_prod[i]));
         }
-// Pornim consumatorii
+//pornim cons
         String masca_cons[]={" ","#435634","#438099","#4050FF","#3770DD" };
         for (int i = 1; i <= CONSUMER_COUNT; i++) {
             executor.execute(new Consumer(i,eye,masca_cons[i]));
         }
         executor.shutdown();
         try {
-// Așteptăm ca toate thread-urile să se termine
+//asteptam toate thred sa termine
             executor.awaitTermination(60, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             e.printStackTrace();
@@ -120,3 +120,9 @@ class ProducerConsumerExecutorFixed {
         }
     }
 }
+//total:
+//consumatori: 2
+//producatori: 3
+//depozit: 11
+//fiecare consumator cate 12 consoane
+//total 24
