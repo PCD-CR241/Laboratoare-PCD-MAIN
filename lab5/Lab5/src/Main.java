@@ -126,3 +126,7 @@ class ProducerConsumerExecutorFixed {
 //depozit: 11
 //fiecare consumator cate 12 consoane
 //total 24
+
+
+
+//pentru sincronizare in acest exercitiu de producator/consumator am folosit Atomic Integer si ArrayBlockingQueue, pentru interfata am utilizat java swing, ce se afla in Lucky.java
