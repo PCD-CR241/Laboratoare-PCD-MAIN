@@ -72,10 +72,10 @@ class ProducerConsumerExecutorFixed {
 
                     }
                     if(buffer.remainingCapacity()>1){
-                        buffer.put(item);
                         char item2 = consonants[random.nextInt(consonants.length)];
+                        buffer.put(item);
                         buffer.put(item2);
-                         produced = totalProduced.incrementAndGet();
+                         produced = totalProduced.addAndGet(2);
                         hie.writeln("⚒ [Producător " + id + "] a produs: " + item + " "+item2 +" | Total produse: " + produced + " | Capacitate curentă: " + buffer.size() + "/" + BUFFER_CAPACITY,clr);
                     }else{
                     buffer.put(item);
