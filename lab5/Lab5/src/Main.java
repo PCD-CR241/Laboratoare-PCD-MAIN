@@ -4,6 +4,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 class ProducerConsumerExecutorFixed {
     private static final int BUFFER_CAPACITY = 11;
+    private static  final Lucky eye = new Lucky("Lab5","#DDDDDD");
     private static final BlockingQueue<Character> buffer = new
             ArrayBlockingQueue<>(BUFFER_CAPACITY);
     private static final int CONSUMER_GOAL = 12;
@@ -16,7 +17,7 @@ class ProducerConsumerExecutorFixed {
     private static final Map<Integer, AtomicInteger> consumerCounters = new ConcurrentHashMap<>();
     public static void main(String[] args) {
         ExecutorService executor = Executors.newFixedThreadPool(PRODUCER_COUNT + CONSUMER_COUNT);
-        Lucky eye = new Lucky("Lab5","#DDDDDD");
+
         eye.setVisible(true);
         for (int i = 1; i <= CONSUMER_COUNT; i++) {
             consumerCounters.put(i, new AtomicInteger(0));
@@ -103,7 +104,7 @@ class ProducerConsumerExecutorFixed {
         @Override
         public void run() {
             try {
-                while (consumerCounters.get(id).get() < CONSUMER_GOAL) {
+                while (consumerCounters.get(id).get() < CONSUMER_GOAL) { //consumer counters pastreaza countere din acest motiv noi get(id)-> counter din care get- valoare
                     if (buffer.isEmpty()) {
                         cry.writeln("⚠️ [Consumator " + id + "] Depozitul e gol,așteaptă...",clr);
                     }
@@ -112,7 +113,7 @@ class ProducerConsumerExecutorFixed {
                     int consumed = totalConsumed.incrementAndGet();
                     cry.writeln(" 🍽️[Consumator " + id + "] a consumat: " +item + " | Total consumate: " + consumerCounters.get(id).get() + " | În depozit: " + buffer.size() + " | Total global: " + consumed,clr);
                     Thread.sleep(300);
-                }cry.writeln(" ✅ [Consumator " + id + "] a fost îndestulat cu 13 obiecte!",clr);
+                }cry.writeln(" ✅ [Consumator " + id + "] a fost îndestulat cu 12 obiecte!",clr);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
