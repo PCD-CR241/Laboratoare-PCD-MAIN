@@ -7,6 +7,8 @@ public class Depozit {
     private final int capacitate;
     private final int[] obiecte;
     private int dimensiune;
+    private int inceput;
+    private int sfarsit;
     private final JTextArea afisaj;
 
     private final ReentrantLock lacat = new ReentrantLock(true);
@@ -20,7 +22,7 @@ public class Depozit {
         afiseaza("Depozitul este gol (0/" + capacitate + ").");
     }
 
-    public void put(int obiect1, int obiect2) throws InterruptedException {
+    public void put(int obiect) throws InterruptedException {
         lacat.lock();
         try {
             while (dimensiune >= capacitate) {
@@ -29,22 +31,41 @@ public class Depozit {
                 nuEstePlin.await();
             }
 
-            obiecte[dimensiune] = obiect1;
+            obiecte[sfarsit] = obiect;
+            sfarsit = (sfarsit + 1) % capacitate;
             dimensiune++;
 
-            if (dimensiune < capacitate) {
-                obiecte[dimensiune] = obiect2;
-                dimensiune++;
-                afiseaza(Thread.currentThread().getName() + " a produs obiectele pare: "
-                        + obiect1 + " si " + obiect2 + ". Depozit: "
-                        + dimensiune + "/" + capacitate);
-            } else {
-                afiseaza(Thread.currentThread().getName() + " a produs obiectul par: "
-                        + obiect1 + "; al doilea obiect (" + obiect2
-                        + ") s-a pierdut (depozit complet: " + dimensiune + "/" + capacitate + ").");
+            afiseaza(Thread.currentThread().getName() + " a produs obiectul par: "
+                    + obiect + ". Depozit: " + dimensiune + "/" + capacitate);
+
+            nuEsteGol.signal();
+        } finally {
+            lacat.unlock();
+        }
+    }
+
+    public void put(int obiect1, int obiect2) throws InterruptedException {
+        put(obiect1);
+        put(obiect2);
+    }
+
+    public int take() throws InterruptedException {
+        lacat.lock();
+        try {
+            while (dimensiune == 0) {
+                afiseaza("Depozitul este gol (0/" + capacitate + "). "
+                        + Thread.currentThread().getName() + " asteapta.");
+                nuEsteGol.await();
             }
 
-            nuEsteGol.signalAll();
+            int obiect = obiecte[inceput];
+            inceput = (inceput + 1) % capacitate;
+            dimensiune--;
+            afiseaza(Thread.currentThread().getName() + " a consumat obiectul par: "
+                    + obiect + ". Depozit: " + dimensiune + "/" + capacitate);
+
+            nuEstePlin.signal();
+            return obiect;
         } finally {
             lacat.unlock();
         }
