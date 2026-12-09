@@ -11,7 +11,7 @@ import java.util.Random;
  * Literele textului final apar cu un interval de 100 ms.
  *
  * Sincronizarea Th1 - Th2 (numai metode ale clasei Thread):
- *  1) interrupt(): dupa interval, Th2 "doarme" pana cand Th1 il trezeste cu th2.interrupt(),
+ *  1) interrupt(): dupa interval, Th2 asteapta pana primeste semnalul th2.interrupt() de la Th1,
  *     adica pana cand Th1 si-a terminat calculul. Abia apoi Th2 afiseaza numele.
  *  2) join(): dupa ce l-a trezit pe Th2, Th1 asteapta cu th2.join() ca Th2 sa se termine
  *     complet. Abia apoi Th1 afiseaza prenumele.
@@ -25,7 +25,7 @@ public class Bogdan {
     static final int TH2_DE_LA = 234;
     static final int TH2_PANA_LA = 1000;
 
-    static int[] a = new int[100];
+    static int[] a = new int[100];          // tabloul comun, citit de Th1 si Th3
 
     // elemente din fereastra (cate unul pentru fiecare fir: index 0 = Th1 ... 3 = Th4)
     static JLabel[] celule = new JLabel[100];
@@ -35,9 +35,9 @@ public class Bogdan {
     static JButton butonStart;
     static Thread[] fire = new Thread[4];
 
+    // ---------------- metode comune, folosite de toate cele 4 fire ----------------
 
-
-
+    // "Th3" -> 2 (pozitia firului in tablourile de mai sus)
     static int index(String numeFir) {
         return Integer.parseInt(numeFir.substring(2)) - 1;
     }
@@ -52,7 +52,7 @@ public class Bogdan {
         });
     }
 
-
+    // afiseaza textul final litera cu litera, la 100 ms
     static void literaCuLitera(String numeFir, String text) {
         for (int i = 0; i < text.length(); i++) {
             try {
@@ -65,7 +65,7 @@ public class Bogdan {
         }
     }
 
-
+    // ---------------- Th1: Sarcina 1 ----------------
     static class Th1 extends Thread {
 
         private final Th2 th2;
@@ -79,7 +79,7 @@ public class Bogdan {
         public void run() {
             scrie(getName(), "a pornit (de la primul element)");
 
-            int primul = -1;
+            int primul = -1;          // primul numar par din pereche, -1 = inca nu l-am gasit
             long sumaProduselor = 0;
             for (int i = 0; i < a.length; i++) {
                 if (a[i] % 2 == 0) {
@@ -99,16 +99,16 @@ public class Bogdan {
                     }
                 }
             }
-            scrie(getName(), "suma finala a produselor: " + sumaProduselor);
+            scrie(getName(), "suma finala a produselor: " + sumaProduselor); //Th1 își termină calculul și afișează suma finală a produselor.
 
-            // sincronizarea 1: interrupt() - il anunt pe Th2 ca mi-am terminat calculul
+
             scrie(getName(), "calcul terminat -> th2.interrupt()");
-            th2.interrupt();
+            th2.interrupt(); //Asta nu oprește firul Th2. Îi trimite doar un semnal: „am terminat calculul
 
-            // sincronizarea 2: join() - astept ca Th2 sa se termine complet
+
             scrie(getName(), "astept cu th2.join() ca Th2 sa termine");
             try {
-                th2.join();
+                th2.join(); //imediat după semnal, aici apelează th2.join();Th1 să aștepte până când Th2 se termină complet.
             } catch (InterruptedException e) {
                 return;
             }
@@ -118,7 +118,7 @@ public class Bogdan {
         }
     }
 
-
+    // ---------------- Th2: Sarcina 3 ----------------
     static class Th2 extends Thread {
 
         Th2() {
@@ -129,7 +129,6 @@ public class Bogdan {
         public void run() {
             scrie(getName(), "a pornit (intervalul [" + TH2_DE_LA + ", " + TH2_PANA_LA + "] de la inceput)");
 
-            boolean semnalPrimit = false;   // a venit deja interrupt() de la Th1?
             String rand = "";
             int contor = 0;
             for (int i = TH2_DE_LA; i <= TH2_PANA_LA; i++) {
@@ -139,25 +138,15 @@ public class Bogdan {
                     scrie(getName(), rand.trim());
                     rand = "";
                     contor = 0;
-                    try {
-                        Thread.sleep(40);
-                    } catch (InterruptedException e) {
-                        // Th1 a terminat calculul cat timp eu inca parcurgeam intervalul
-                        semnalPrimit = true;
-                        scrie(getName(), "(am primit interrupt() de la Th1, termin intervalul)");
-                    }
                 }
             }
 
-
-            if (!semnalPrimit) {
-                scrie(getName(), "interval terminat, astept interrupt() de la Th1");
-                try {
-                    Thread.sleep(Long.MAX_VALUE);
-                } catch (InterruptedException e) {
-                    scrie(getName(), "m-a trezit interrupt() de la Th1");
-                }
+            // sincronizarea 1: astept semnalul interrupt() de la Th1
+            scrie(getName(), "interval terminat, astept interrupt() de la Th1");//Th2 și-a parcurs intervalul, sta până primește semnalul de la Th1.
+            while (!Thread.interrupted()) {
+                // nu fac nimic, doar astept semnalul ca sa ies din bucla
             }
+            scrie(getName(), "am primit interrupt() de la Th1");
 
             scrie(getName(), "Th1 a terminat calculul, afisez numele");
             literaCuLitera(getName(), NUMELE);
@@ -165,7 +154,7 @@ public class Bogdan {
         }
     }
 
-
+    // ---------------- pornirea firelor ----------------
 
     static void genereazaTablou() {
         Random rnd = new Random();
@@ -183,7 +172,7 @@ public class Bogdan {
             texte[i].setText(" ");
         }
 
-
+        // un fir poate fi pornit o singura data, asa ca la fiecare pornire cream fire noi
         Th2 th2 = new Th2();
         Th1 th1 = new Th1(th2);
         Artiom.Th3 th3 = new Artiom.Th3();
@@ -192,12 +181,12 @@ public class Bogdan {
 
         fire = new Thread[]{th1, th2, th3, th4};
         for (Thread t : fire) {
-            t.setDaemon(true);
+            t.setDaemon(true);   // la inchiderea ferestrei, firele se opresc si ele
             t.start();
         }
     }
 
-
+    // ---------------- interfata grafica ----------------
 
     static JPanel panouFir(int i, String titlu, Color culoare) {
         JPanel p = new JPanel(new BorderLayout(0, 6));
@@ -238,7 +227,7 @@ public class Bogdan {
             radacina.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
             f.setContentPane(radacina);
 
-
+            // sus: titlul si butonul
             JLabel titlu = new JLabel("Lab 3, varianta 7  |  Th1-Th2: Manoli Bogdan (interrupt, join)"
                     + "  |  Th3-Th4: Lavreca Artiom (yield, sleep)");
             titlu.setFont(new Font("Segoe UI", Font.BOLD, 15));
@@ -250,7 +239,7 @@ public class Bogdan {
             sus.add(butonStart, BorderLayout.EAST);
             radacina.add(sus, BorderLayout.NORTH);
 
-
+            // stanga: tabloul de 100 de numere (verde = par)
             JPanel grila = new JPanel(new GridLayout(10, 10, 2, 2));
             for (int i = 0; i < 100; i++) {
                 celule[i] = new JLabel("", SwingConstants.CENTER);
@@ -264,7 +253,7 @@ public class Bogdan {
             stanga.setPreferredSize(new Dimension(380, 0));
             radacina.add(stanga, BorderLayout.WEST);
 
-
+            // centru: cate un panou pentru fiecare fir
             Color albastru = new Color(21, 101, 192);
             Color verde = new Color(46, 125, 50);
             JPanel centru = new JPanel(new GridLayout(2, 2, 10, 10));
@@ -276,7 +265,7 @@ public class Bogdan {
 
             genereazaTablou();
 
-
+            // la fiecare 100 ms afisam starea firelor (getState, isAlive)
             new Timer(100, e -> {
                 boolean vreunulViu = false;
                 for (int i = 0; i < 4; i++) {
