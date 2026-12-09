@@ -8,6 +8,7 @@ import java.awt.Font;
 
 public class Main {
     private static final int X = 2;
+    private static final int Y = 3;
     private static final int Z = 40;
     private static final int D = 8;
 
@@ -31,15 +32,18 @@ public class Main {
         fereastra.setLocationRelativeTo(null);
         fereastra.setVisible(true);
 
-        zonaTextComuna.append("START EXECUTIE PRODUCATORI - LABORATOR 6\n\n");
-        zonaTextComuna.append("Configuratie: X=" + X + ", Z=" + Z + ", D=" + D
+        zonaTextComuna.append("START EXECUTIE PRODUCATORI SI CONSUMATORI - LABORATOR 6\n\n");
+        zonaTextComuna.append("Configuratie: X=" + X + ", Y=" + Y + ", Z=" + Z + ", D=" + D
                 + ", tip obiecte: numere pare.\n");
-        zonaTextComuna.append("Sunt porniti doar producatorii. Acestia asteapta "
-                + "consumatorii cand depozitul este plin.\n\n");
+        zonaTextComuna.append("Sunt porniti producatorii (" + X + ") si consumatorii (" + Y
+                + "). Consumatorii asteapta umplerea depozitului.\n\n");
 
         Depozit depozit = new Depozit(D, Z, zonaTextComuna);
         for (int i = 1; i <= X; i++) {
             new Thread(new Producator(i, depozit)).start();
+        }
+        for (int j = 1; j <= Y; j++) {
+            new Thread(new Consumator(j, depozit)).start();
         }
     }
 }
