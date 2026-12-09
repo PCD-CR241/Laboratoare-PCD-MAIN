@@ -1,7 +1,8 @@
-import java.util.concurrent.*;
+import java.util.Random;
 
 public class Rihter implements Runnable {
     private final int id;
+    private final Random random = new Random();
 
     public Rihter(int id) {
         this.id = id;
@@ -10,31 +11,38 @@ public class Rihter implements Runnable {
     @Override
     public void run() {
         try {
-            Main.mesaj("Producator " + id + " asteapta la bariera.");
-            Main.bariera.await();
+            boolean gata = false;
 
-            while (Main.loturi.getAndIncrement() < Main.TOTAL_LOTURI) {
-                for (int i = 0; i < 2; i++) {
-                    int numar = ThreadLocalRandom.current().nextInt(1, 51) * 2 - 1;
-
-                    while (!Main.depozit.offer(numar, 100, TimeUnit.MILLISECONDS))
-                        Main.mesaj("Producator " + id + ": depozitul este PLIN.");
-
+            while (!gata) {
+                for (int i = 0; i < Main.F; i++) {
                     int total = Main.produse.incrementAndGet();
+                    if (total > Main.TOTAL_OBIECTE) {
+                        Main.produse.decrementAndGet(); 
+                        gata = true;
+                        break;
+                    }
 
-                    Main.mesaj("Producator " + id + " a produs " + numar +
-                            " | Total: " + total);
+                    int numar = random.nextInt(50) * 2 + 1; 
+
+                    if (Main.depozit.remainingCapacity() == 0) {
+                        System.out.println("[Producator " + id + "] Depozitul e PLIN, asteapta...");
+                    }
+
+                    
+                    Main.depozit.put(numar);
+
+                    System.out.println("[Producator " + id + "] a produs: " + numar +
+                            " | Total produse: " + total +
+                            " | In depozit: " + Main.depozit.size() + "/" + Main.CAPACITATE);
                 }
 
                 Thread.sleep(100);
             }
 
-            Main.mesaj("Producator " + id + " a terminat.");
+            System.out.println("Producatorul " + id + " s-a finalizat");
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        } catch (BrokenBarrierException e) {
-            Main.mesaj("Producator " + id + ": bariera a fost intrerupta.");
         }
     }
 }
