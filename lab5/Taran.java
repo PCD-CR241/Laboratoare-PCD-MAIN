@@ -32,3 +32,5 @@ public class Taran implements Runnable {
         }
     }
 }
+
+//ce metode din care clase de sincronizare am folosit pentru consumator 
