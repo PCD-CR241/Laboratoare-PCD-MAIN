@@ -6,7 +6,7 @@ import java.util.Random;
  * Sincronizare: blocul synchronized (depozit) + depozit.wait() / depozit.notifyAll().
  */
 public class Consumator extends Thread {
-
+///unde si cum am sicron consumatorul ca sa nu poate consuma daca e gol?
     private final Depozit depozit;
     private final int nr;
     private int primite = 0;
@@ -34,10 +34,10 @@ public class Consumator extends Thread {
         Lab4.log(getName() + " este indestulat: a primit " + Lab4.Z + " obiecte");
     }
 
-    // ia un obiect din depozit
+
     private char ia() {
         synchronized (depozit) {
-            // depozitul e gol -> astept sa aduca un producator
+
             while (depozit.gol) {
                 Lab4.log(getName() + ": depozitul e GOL, astept");
                 Lab4.consumator(nr, primite, "asteapta (depozit gol)");
@@ -49,7 +49,7 @@ public class Consumator extends Thread {
             char c = depozit.obiecte.remove(0);
             depozit.consumate++;
             if (depozit.consumate == depozit.totalDeConsumat) {
-                depozit.terminat = true;                // conditia Z: toti sunt indestulati
+                depozit.terminat = true;
             }
             depozit.actualizeazaStarea();
 
@@ -59,7 +59,7 @@ public class Consumator extends Thread {
                 Lab4.log("Toti consumatorii au primit cate " + Lab4.Z + " obiecte. Producatorii se opresc.");
             }
 
-            depozit.notifyAll();                        // anunt producatorii ca s-a eliberat loc
+            depozit.notifyAll();
             return c;
         }
     }

@@ -16,6 +16,9 @@ import java.util.Random;
  *  2) join(): dupa ce l-a trezit pe Th2, Th1 asteapta cu th2.join() ca Th2 sa se termine
  *     complet. Abia apoi Th1 afiseaza prenumele.
  *
+ * Ordinea finala a afisarilor: Th2 (numele) -> Th4 (grupa) -> Th1 (prenumele) -> Th3 (disciplina)
+ * (Th1 asteapta cu th4.join() dupa Th4; Th4 si Th3 au sincronizarile lor in Artiom.java).
+ *
  * Firele Th3 si Th4 sunt in fisierul Artiom.java.
  */
 public class Bogdan {
@@ -69,10 +72,15 @@ public class Bogdan {
     static class Th1 extends Thread {
 
         private final Th2 th2;
+        private Thread th4;   // firul lui Artiom, care afiseaza grupa
 
         Th1(Th2 th2) {
             super("Th1");
             this.th2 = th2;
+        }
+
+        void setTh4(Thread th4) {
+            this.th4 = th4;
         }
 
         @Override
@@ -112,7 +120,18 @@ public class Bogdan {
             } catch (InterruptedException e) {
                 return;
             }
-            scrie(getName(), "Th2 s-a terminat (isAlive = " + th2.isAlive() + "), afisez prenumele");
+            scrie(getName(), "Th2 s-a terminat (isAlive = " + th2.isAlive() + ")");
+
+            // sincronizare intre perechi: prenumele apare dupa ce Th4 a afisat grupa
+            if (th4 != null) {
+                scrie(getName(), "astept cu th4.join() ca Th4 sa afiseze grupa");
+                try {
+                    th4.join();
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+            scrie(getName(), "afisez prenumele");
             literaCuLitera(getName(), PRENUMELE);
             scrie(getName(), "s-a terminat");
         }
@@ -178,6 +197,9 @@ public class Bogdan {
         Artiom.Th3 th3 = new Artiom.Th3();
         Artiom.Th4 th4 = new Artiom.Th4(th3);
         th3.setTh4(th4);
+        th4.setTh2(th2);           // Th4 asteapta Th2 (numele inaintea grupei)
+        th1.setTh4(th4);           // Th1 asteapta Th4 (grupa inaintea prenumelui)
+        th3.setTh1(th1);           // Th3 asteapta Th1 (prenumele inaintea disciplinei)
 
         fire = new Thread[]{th1, th2, th3, th4};
         for (Thread t : fire) {
